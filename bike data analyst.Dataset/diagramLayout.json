@@ -1,0 +1,61 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "202509-capitalbikeshare-tripdata",
+          "nodeLineageTag": "6eafc68c-79dd-4282-9ce8-d8b4163186af",
+          "size": {
+            "height": 724,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 560,
+            "y": 235
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "b7b67d66-7601-4197-b890-29915281be25",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 844,
+            "y": 250
+          },
+          "nodeIndex": "Stations",
+          "nodeLineageTag": "6c29d134-9f38-47d5-bb9c-c8c0c15d46f3",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Toutes les tables",
+      "zoomValue": 92.791762013729979,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Toutes les tables",
+  "defaultDiagram": "Toutes les tables"
+}

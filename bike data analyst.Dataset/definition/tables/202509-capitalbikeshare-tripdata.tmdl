@@ -1,0 +1,419 @@
+table 202509-capitalbikeshare-tripdata
+	lineageTag: 6eafc68c-79dd-4282-9ce8-d8b4163186af
+
+	measure Total_trajets = ```
+			
+			CALCULATE(
+			    DISTINCTCOUNT('202509-capitalbikeshare-tripdata'[ride_id]),
+			    '202509-capitalbikeshare-tripdata'[Durée] >= TIME(0, 1, 0)
+			)
+			
+			```
+		formatString: #,0
+		lineageTag: 8a049406-71c2-4860-8f8f-1bc59a6f0513
+
+	measure Total_trajets_non_reussi = ```
+			
+			CALCULATE(
+			    DISTINCTCOUNT('202509-capitalbikeshare-tripdata'[ride_id]),
+			    '202509-capitalbikeshare-tripdata'[Durée] < TIME(0, 1, 0)
+			)
+			
+			```
+		formatString: #,0
+		lineageTag: 6d43fe0d-56ab-4add-8bed-68a75d2dbb86
+
+	measure 'Durée moyenne (min)' = ```
+			
+			CALCULATE(
+			    AVERAGEX(
+			        '202509-capitalbikeshare-tripdata',
+			        HOUR('202509-capitalbikeshare-tripdata'[Durée]) * 60 + 
+			        MINUTE('202509-capitalbikeshare-tripdata'[Durée]) + 
+			        SECOND('202509-capitalbikeshare-tripdata'[Durée]) / 60
+			    ),
+			    '202509-capitalbikeshare-tripdata'[Durée] > TIME(0, 1, 0)
+			)
+			
+			```
+		formatString: 0.0
+		lineageTag: 9b284541-3272-4849-a3a8-7198fceecae8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Part_des_vélos_électriques_(%) = ```
+			
+			DIVIDE(
+			    CALCULATE(
+			        DISTINCTCOUNT('202509-capitalbikeshare-tripdata'[ride_id]),
+			        '202509-capitalbikeshare-tripdata'[rideable_type] = "electric_bike"
+			    ),
+			    DISTINCTCOUNT('202509-capitalbikeshare-tripdata'[ride_id]),
+			    0
+			)
+			
+			```
+		formatString: 0.0%
+		lineageTag: 5f002c23-76dd-4f70-913f-f69791a309b8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Pourcentage d''abonnés (%)' = ```
+			
+			DIVIDE(
+			    CALCULATE(
+			        DISTINCTCOUNT('202509-capitalbikeshare-tripdata'[ride_id]),
+			        '202509-capitalbikeshare-tripdata'[member_casual] = "member"
+			    ),
+			    DISTINCTCOUNT('202509-capitalbikeshare-tripdata'[ride_id]),
+			    0
+			)
+			
+			```
+		formatString: 0.0%
+		lineageTag: 096a5287-4ac3-4cd6-a116-068b2f34b32a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Taux d''échec (%)' = DIVIDE([Total_trajets_non_reussi], [Total_trajets] + [Total_trajets_non_reussi])
+		formatString: 0.0%
+		displayFolder: KPI
+		lineageTag: 24df0f34-32dd-4455-bf15-40d54efa55a0
+
+	measure 'Trajets par jour (moy.)' = AVERAGEX(VALUES('Date'[Date]), [Total_trajets])
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: 17cc8e0c-e0cd-4fda-a92f-3bf6c14b1b09
+
+	measure 'Durée médiane (min)' = CALCULATE(MEDIAN('202509-capitalbikeshare-tripdata'[Durée (min)]), '202509-capitalbikeshare-tripdata'[Durée (min)] >= 1)
+		formatString: 0.0
+		displayFolder: KPI
+		lineageTag: 668c0538-277d-46ab-b85f-cac3d87dec55
+
+	measure 'Trajets abonnés' = CALCULATE([Total_trajets], '202509-capitalbikeshare-tripdata'[member_casual] = "member")
+		formatString: #,0
+		displayFolder: Usagers
+		lineageTag: cfdb6b4f-2fd8-463e-9458-57f7f93dc2e0
+
+	measure 'Trajets occasionnels' = CALCULATE([Total_trajets], '202509-capitalbikeshare-tripdata'[member_casual] = "casual")
+		formatString: #,0
+		displayFolder: Usagers
+		lineageTag: e1a532fb-45f8-41d9-b5c1-22f9e3dccb36
+
+	measure 'Durée moy. abonnés (min)' = CALCULATE([Durée moyenne (min)], '202509-capitalbikeshare-tripdata'[member_casual] = "member")
+		formatString: 0.0
+		displayFolder: Usagers
+		lineageTag: 8c3c835b-5720-48ef-82a7-80e03fd92c5a
+
+	measure 'Durée moy. occasionnels (min)' = CALCULATE([Durée moyenne (min)], '202509-capitalbikeshare-tripdata'[member_casual] = "casual")
+		formatString: 0.0
+		displayFolder: Usagers
+		lineageTag: 0a86cd32-9f19-4511-bc15-6ac93dbf9a94
+
+	measure 'Trajets électriques' = CALCULATE([Total_trajets], '202509-capitalbikeshare-tripdata'[rideable_type] = "electric_bike")
+		formatString: #,0
+		displayFolder: Vélos
+		lineageTag: 8db7e67e-ed1c-4a0e-8f34-4c09f38d2e1b
+
+	measure 'Trajets classiques' = CALCULATE([Total_trajets], '202509-capitalbikeshare-tripdata'[rideable_type] <> "electric_bike")
+		formatString: #,0
+		displayFolder: Vélos
+		lineageTag: 211e24d4-f8aa-4351-b412-fe3ff5fd0dc0
+
+	measure 'Part week-end (%)' = DIVIDE(CALCULATE([Total_trajets], '202509-capitalbikeshare-tripdata'[Type de jour] = "Week-end"), [Total_trajets])
+		formatString: 0.0%
+		displayFolder: KPI
+		lineageTag: 4516780a-05a5-4ed0-a7d0-a0c6706a39f0
+
+	measure 'Heure de pointe' = VAR t = ADDCOLUMNS(VALUES('202509-capitalbikeshare-tripdata'[Heure de départ]), "@n", [Total_trajets]) VAR h = MAXX(TOPN(1, t, [@n], DESC), '202509-capitalbikeshare-tripdata'[Heure de départ]) RETURN FORMAT(h, "00") & "h - " & FORMAT(h + 1, "00") & "h"
+		displayFolder: KPI
+		lineageTag: 858eeaa4-ae96-4a4d-8b98-0d77d2e6eba1
+
+	measure 'Station la plus active' = VAR t = ADDCOLUMNS(FILTER(VALUES('202509-capitalbikeshare-tripdata'[start_station_name_cleaned]), '202509-capitalbikeshare-tripdata'[start_station_name_cleaned] <> "Station inconnue"), "@n", [Total_trajets]) RETURN MAXX(TOPN(1, t, [@n], DESC), '202509-capitalbikeshare-tripdata'[start_station_name_cleaned])
+		displayFolder: KPI
+		lineageTag: cf9b1906-9443-4f09-ba74-81957688316d
+
+	measure 'Stations actives' = CALCULATE(DISTINCTCOUNT('202509-capitalbikeshare-tripdata'[start_station_name_cleaned]), '202509-capitalbikeshare-tripdata'[Durée (min)] >= 1, '202509-capitalbikeshare-tripdata'[start_station_name_cleaned] <> "Station inconnue")
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: dabc3c41-ee13-41bc-9b47-e8e407f15201
+
+	measure 'Part du total (%)' = DIVIDE([Total_trajets], CALCULATE([Total_trajets], ALLSELECTED('202509-capitalbikeshare-tripdata')))
+		formatString: 0.0%
+		displayFolder: KPI
+		lineageTag: 18373e5d-666a-4053-b350-7c03318d5e9a
+
+	measure 'Trajets station inconnue (%)' = DIVIDE(CALCULATE([Total_trajets], '202509-capitalbikeshare-tripdata'[start_station_name_cleaned] = "Station inconnue"), [Total_trajets])
+		formatString: 0.0%
+		displayFolder: Qualité
+		lineageTag: e8d7c847-cdc7-4be4-acdf-ccad1fd8ba78
+
+	measure 'Trajets (Top 10 stations)' = VAR s = SELECTEDVALUE('202509-capitalbikeshare-tripdata'[start_station_name_cleaned]) VAR r = RANKX(FILTER(ALLSELECTED('202509-capitalbikeshare-tripdata'[start_station_name_cleaned]), '202509-capitalbikeshare-tripdata'[start_station_name_cleaned] <> "Station inconnue"), [Total_trajets], , DESC) RETURN IF(NOT ISBLANK(s) && s <> "Station inconnue" && r <= 10, [Total_trajets])
+		formatString: #,0
+		displayFolder: Stations
+		lineageTag: ed9395ba-d063-4168-ac6b-d32982f19adb
+
+	measure 'Trajets (tous)' = COUNTROWS('202509-capitalbikeshare-tripdata')
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: 90bfa7a1-3512-44b4-a037-97d3b9419368
+
+	column ride_id
+		dataType: string
+		lineageTag: 88192972-b38d-4c5d-90e4-a29fc53048f3
+		summarizeBy: none
+		sourceColumn: ride_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column rideable_type
+		dataType: string
+		lineageTag: 5c13067a-9221-445d-983e-ee32b84b2c01
+		summarizeBy: none
+		sourceColumn: rideable_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column started_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: eaff44ed-2f56-4311-8cf0-0c48d0674040
+		summarizeBy: none
+		sourceColumn: started_at
+
+		variation Variation
+			isDefault
+			relationship: 3680c34d-574a-4735-8f2a-277c85c67fbe
+			defaultHierarchy: LocalDateTable_63720ec5-9dca-412f-a1e2-228035465d6e.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+	column ended_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 22773ae3-8f65-40c5-9d25-5f13c1ec0d49
+		summarizeBy: none
+		sourceColumn: ended_at
+
+		variation Variation
+			isDefault
+			relationship: c85c2925-cdcc-436e-b5a6-ca84237575d2
+			defaultHierarchy: LocalDateTable_de30a8ce-e984-4cba-918e-4acb4d9531f0.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Start_at_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 057805fe-2f3d-4464-9399-409b75a8c546
+		summarizeBy: none
+		sourceColumn: Start_at_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column End_at_Date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: e836f002-9f77-4f0a-979a-4c5596f99ebb
+		summarizeBy: none
+		sourceColumn: End_at_Date
+
+		variation Variation
+			isDefault
+			relationship: 24c2f95d-f82f-4791-9774-f667cef11f1c
+			defaultHierarchy: LocalDateTable_e69a738d-0997-4f94-bfae-b1806e25986e.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Durée
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: b0430238-fd9a-4d0c-824f-fe0857fba30b
+		summarizeBy: none
+		sourceColumn: Durée
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column Trajet
+		dataType: string
+		lineageTag: 5af1e902-c272-4fa8-97e7-1c7c793996d1
+		summarizeBy: none
+		sourceColumn: Trajet
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_station_name_cleaned
+		dataType: string
+		lineageTag: a2641be9-6478-4a03-86b0-8ef4f826844d
+		summarizeBy: none
+		sourceColumn: start_station_name_cleaned
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_station_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 5d603ad1-264d-48fa-94bc-9013d2299a6e
+		summarizeBy: sum
+		sourceColumn: start_station_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_station_name_cleaned
+		dataType: string
+		lineageTag: 94001ab1-a155-4111-bd88-4e899507757d
+		summarizeBy: none
+		sourceColumn: end_station_name_cleaned
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_station_id_cleaned
+		dataType: int64
+		formatString: 0
+		lineageTag: 4403f1f2-1ccc-4a19-8adf-8b4604ea0d61
+		summarizeBy: sum
+		sourceColumn: end_station_id_cleaned
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_lat
+		dataType: string
+		lineageTag: 390663b7-ff3f-4c55-8091-324fa32bb133
+		summarizeBy: none
+		sourceColumn: start_lat
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_lng
+		dataType: string
+		lineageTag: 1db8e43c-8a62-490e-b74b-4d2d1d5f4141
+		summarizeBy: none
+		sourceColumn: start_lng
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_lat
+		dataType: string
+		lineageTag: 3b2812c5-5211-4f1a-ae1c-a2aad87089da
+		summarizeBy: none
+		sourceColumn: end_lat
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_lng
+		dataType: string
+		lineageTag: df8f9346-735b-47af-9801-6cb49dd2655c
+		summarizeBy: none
+		sourceColumn: end_lng
+
+		annotation SummarizationSetBy = Automatic
+
+	column member_casual
+		dataType: string
+		lineageTag: 00e5b2de-6e32-40ae-9afd-a981b52609a8
+		summarizeBy: none
+		sourceColumn: member_casual
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Durée (min)' = DIVIDE(DATEDIFF('202509-capitalbikeshare-tripdata'[started_at], '202509-capitalbikeshare-tripdata'[ended_at], SECOND), 60)
+		dataType: double
+		formatString: 0.0
+		displayFolder: Calculs
+		lineageTag: 12622c40-0914-44e9-86ee-c644e721010e
+		summarizeBy: none
+
+	column 'Heure de départ' = HOUR('202509-capitalbikeshare-tripdata'[started_at])
+		dataType: int64
+		formatString: 0
+		displayFolder: Calculs
+		lineageTag: 1834781f-4824-48fb-9772-ce7042d953d3
+		summarizeBy: none
+
+	column 'Type de jour' = IF(WEEKDAY('202509-capitalbikeshare-tripdata'[started_at], 2) >= 6, "Week-end", "Semaine")
+		dataType: string
+		displayFolder: Calculs
+		lineageTag: ee762cd9-1c40-46c0-9cd4-1c69fb4e3ed8
+		summarizeBy: none
+
+	column 'Jour de la semaine' = SWITCH(WEEKDAY('202509-capitalbikeshare-tripdata'[started_at], 2), 1, "Lundi", 2, "Mardi", 3, "Mercredi", 4, "Jeudi", 5, "Vendredi", 6, "Samedi", "Dimanche")
+		dataType: string
+		displayFolder: Calculs
+		lineageTag: 80376daf-cb33-44c7-9127-e1107a3ee31d
+		summarizeBy: none
+		sortByColumn: 'Num jour semaine'
+
+	column 'Num jour semaine' = WEEKDAY('202509-capitalbikeshare-tripdata'[started_at], 2)
+		dataType: int64
+		isHidden
+		displayFolder: Calculs
+		lineageTag: 6c85af6b-e198-4e57-9a4c-2b1b5637a156
+		summarizeBy: none
+
+	column 'Tranche de durée' = VAR d = '202509-capitalbikeshare-tripdata'[Durée (min)] RETURN SWITCH(TRUE(), d < 1, "0. < 1 min (échec)", d < 5, "1. 1-5 min", d < 10, "2. 5-10 min", d < 20, "3. 10-20 min", d < 30, "4. 20-30 min", d < 60, "5. 30-60 min", "6. > 60 min")
+		dataType: string
+		displayFolder: Calculs
+		lineageTag: 2549a01c-adee-4fbc-9462-b091093244e0
+		summarizeBy: none
+
+	column 'Type de vélo' = IF('202509-capitalbikeshare-tripdata'[rideable_type] = "electric_bike", "Électrique", "Classique")
+		dataType: string
+		displayFolder: Calculs
+		lineageTag: 0d9d28b6-cb60-4344-8df8-3030bc400681
+		summarizeBy: none
+
+	column 'Type d''usager' = IF('202509-capitalbikeshare-tripdata'[member_casual] = "member", "Abonné", "Occasionnel")
+		dataType: string
+		displayFolder: Calculs
+		lineageTag: 2d31da3c-2b0d-425c-8ed3-3ca7d0c8a13d
+		summarizeBy: none
+
+	column 'Latitude départ' = IFERROR(VALUE(SUBSTITUTE('202509-capitalbikeshare-tripdata'[start_lat], ".", ",")), BLANK())
+		dataType: double
+		displayFolder: Calculs
+		lineageTag: a07eb6ea-9233-406f-9dd3-5197602b78f3
+		dataCategory: Latitude
+		summarizeBy: average
+
+	column 'Longitude départ' = IFERROR(VALUE(SUBSTITUTE('202509-capitalbikeshare-tripdata'[start_lng], ".", ",")), BLANK())
+		dataType: double
+		displayFolder: Calculs
+		lineageTag: e6253a93-b4ac-4f0d-b78c-a8759898d5a9
+		dataCategory: Longitude
+		summarizeBy: average
+
+	column 'Date de départ' = DATE(YEAR('202509-capitalbikeshare-tripdata'[started_at]), MONTH('202509-capitalbikeshare-tripdata'[started_at]), DAY('202509-capitalbikeshare-tripdata'[started_at]))
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		displayFolder: Calculs
+		lineageTag: d4c60791-19db-40a9-a096-bd0fe3c77c38
+		summarizeBy: none
+
+	partition 202509-capitalbikeshare-tripdata = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\psamu\Downloads\202509-capitalbikeshare-tripdata\202509-capitalbikeshare-tripdata.csv"),[Delimiter=";", Columns=21, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Type modifié" = Table.TransformColumnTypes(#"En-têtes promus",{{"ride_id", type text}, {"rideable_type", type text}, {"started_at", type datetime}, {"ended_at", type datetime}, {"Start_at_date", type datetime}, {"End_at_Date", type datetime}, {"Durée", type time}, {"Column4", type text}, {"start_station_name", type text}, {"start_station_name_cleaned", type text}, {"start_station_id", Int64.Type}, {"Column2", Int64.Type}, {"end_station_name", type text}, {"Column1", type text}, {"end_station_id", Int64.Type}, {"Column3", Int64.Type}, {"start_lat", type text}, {"start_lng", type text}, {"end_lat", type text}, {"end_lng", type text}, {"member_casual", type text}}),
+				    #"Doublons supprimés" = Table.Distinct(#"Type modifié", {"ride_id"}),
+				    #"Colonnes supprimées" = Table.RemoveColumns(#"Doublons supprimés",{"Column2"}),
+				    #"Colonnes renommées" = Table.RenameColumns(#"Colonnes supprimées",{{"Column4", "Trajet"}}),
+				    #"Lignes filtrées" = Table.SelectRows(#"Colonnes renommées", each true),
+				    #"Colonnes renommées1" = Table.RenameColumns(#"Lignes filtrées",{{"Column1", "end_station_name_cleaned"}}),
+				    #"Colonnes supprimées1" = Table.RemoveColumns(#"Colonnes renommées1",{"start_station_name", "end_station_name"}),
+				    #"Colonnes renommées2" = Table.RenameColumns(#"Colonnes supprimées1",{{"Column3", "end_station_id_cleaned"}}),
+				    #"Colonnes supprimées2" = Table.RemoveColumns(#"Colonnes renommées2",{"end_station_id"}),
+				    #"Type modifié avec paramètres régionaux" = Table.TransformColumnTypes(#"Colonnes supprimées2", {{"Durée", type time}}, "fr-FR"),
+				    #"Type modifié1" = Table.TransformColumnTypes(#"Type modifié avec paramètres régionaux",{{"Start_at_date", type datetimezone}, {"End_at_Date", type datetimezone}, {"Durée", type text}})
+				in
+				    #"Type modifié1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,24 @@
+relationship 3680c34d-574a-4735-8f2a-277c85c67fbe
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 202509-capitalbikeshare-tripdata.started_at
+	toColumn: LocalDateTable_63720ec5-9dca-412f-a1e2-228035465d6e.Date
+
+relationship c85c2925-cdcc-436e-b5a6-ca84237575d2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 202509-capitalbikeshare-tripdata.ended_at
+	toColumn: LocalDateTable_de30a8ce-e984-4cba-918e-4acb4d9531f0.Date
+
+relationship 76d0e510-c5cf-45b3-9877-0b674bf9cfaf
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Date.Date
+	toColumn: LocalDateTable_587587cf-c023-4d94-a883-fd89d9f007df.Date
+
+relationship 24c2f95d-f82f-4791-9774-f667cef11f1c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 202509-capitalbikeshare-tripdata.End_at_Date
+	toColumn: LocalDateTable_e69a738d-0997-4f94-bfae-b1806e25986e.Date
+
+relationship '202509-capitalbikeshare-tripdata_Date de départ_Date_Date'
+	fromColumn: 202509-capitalbikeshare-tripdata.'Date de départ'
+	toColumn: Date.Date
+

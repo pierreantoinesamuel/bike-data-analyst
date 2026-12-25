@@ -1,0 +1,103 @@
+table Date
+	lineageTag: b7b67d66-7601-4197-b890-29915281be25
+
+	column Date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 4e98e9ec-98e9-4b94-8ba0-044413c75283
+		summarizeBy: none
+		isNameInferred
+		isDataTypeInferred
+		sourceColumn: [Date]
+
+		variation Variation
+			isDefault
+			relationship: 76d0e510-c5cf-45b3-9877-0b674bf9cfaf
+			defaultHierarchy: LocalDateTable_587587cf-c023-4d94-a883-fd89d9f007df.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mois
+		dataType: string
+		lineageTag: dfde4895-cfe9-4d19-ba3e-f1d5a9fcd07d
+		summarizeBy: none
+		isNameInferred
+		isDataTypeInferred
+		sourceColumn: [Mois]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Jour
+		dataType: string
+		lineageTag: 8480b0f7-a702-4999-b5f5-2e64f3e71361
+		summarizeBy: none
+		isNameInferred
+		isDataTypeInferred
+		sourceColumn: [jour]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Année
+		dataType: int64
+		formatString: 0
+		lineageTag: 8347d213-3cb4-4ea5-84a1-765180b96cbc
+		summarizeBy: sum
+		isNameInferred
+		isDataTypeInferred
+		sourceColumn: [Année]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trimestre
+		dataType: string
+		lineageTag: 953b8e0e-ee83-4964-91c1-ab5fbb01fc20
+		summarizeBy: none
+		isNameInferred
+		isDataTypeInferred
+		sourceColumn: [Trimestre]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Num Mois'
+		dataType: int64
+		formatString: 0
+		lineageTag: 85879c4d-46e0-4090-ab79-8dfee3a6c661
+		summarizeBy: sum
+		isNameInferred
+		isDataTypeInferred
+		sourceColumn: [Num Mois]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Num Jour Semaine'
+		dataType: int64
+		formatString: 0
+		lineageTag: 3cf5bef9-7ba9-46b2-a60b-a3b47280a0c9
+		summarizeBy: sum
+		isNameInferred
+		isDataTypeInferred
+		sourceColumn: [Num Jour Semaine]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Date = calculated
+		mode: import
+		source = ```
+				
+				ADDCOLUMNS(
+				    CALENDAR(
+				        DATE(YEAR(MIN('202509-capitalbikeshare-tripdata'[Start_at_date])), 1, 1),
+				        DATE(YEAR(MAX('202509-capitalbikeshare-tripdata'[Start_at_date])), 12, 31)
+				    ),
+				    "Année", YEAR([Date]),
+				    "Trimestre", "T" & QUARTER([Date]),
+				    "Num Mois", MONTH([Date]),
+				    "Mois", FORMAT([Date], "mmmm", "fr-FR"),
+				    "Jour", FORMAT([Date], "dddd", "fr-FR"),
+				    "Num Jour Semaine", WEEKDAY([Date], 2)
+				)
+				
+				```
+
+	annotation PBI_Id = 688071451739416da249950de20c08e4
+

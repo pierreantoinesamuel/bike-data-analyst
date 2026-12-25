@@ -1,0 +1,25 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["202509-capitalbikeshare-tripdata"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBIDesktopVersion = 2.126.1261.0 (24.02)
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table 202509-capitalbikeshare-tripdata
+ref table DateTableTemplate_18ed2aeb-6419-4557-9751-f4db929dca37
+ref table LocalDateTable_63720ec5-9dca-412f-a1e2-228035465d6e
+ref table LocalDateTable_de30a8ce-e984-4cba-918e-4acb4d9531f0
+ref table Date
+ref table LocalDateTable_587587cf-c023-4d94-a883-fd89d9f007df
+ref table LocalDateTable_e69a738d-0997-4f94-bfae-b1806e25986e
+ref table Stations
+

@@ -1,0 +1,5 @@
+# Power BI - fichiers locaux et cache de données
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix
+*.csv

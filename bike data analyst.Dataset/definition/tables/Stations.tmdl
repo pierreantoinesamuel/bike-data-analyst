@@ -1,0 +1,51 @@
+table Stations
+	lineageTag: 6c29d134-9f38-47d5-bb9c-c8c0c15d46f3
+
+	measure 'Stations qui se vident (Top 10)' = VAR v = SUM(Stations[Solde (arrivées - départs)]) VAR r = RANKX(ALLSELECTED(Stations[Station]), CALCULATE(SUM(Stations[Solde (arrivées - départs)])), , ASC) RETURN IF(HASONEVALUE(Stations[Station]) && r <= 10 && v < 0, v)
+		formatString: +#,0;-#,0;0
+		lineageTag: adb3da20-ba39-471d-a513-16a7a2059b4b
+
+	measure 'Stations qui saturent (Top 10)' = VAR v = SUM(Stations[Solde (arrivées - départs)]) VAR r = RANKX(ALLSELECTED(Stations[Station]), CALCULATE(SUM(Stations[Solde (arrivées - départs)])), , DESC) RETURN IF(HASONEVALUE(Stations[Station]) && r <= 10 && v > 0, v)
+		formatString: +#,0;-#,0;0
+		lineageTag: 561ecb0a-6bdf-4d60-8279-604ac07f6734
+
+	column Station
+		dataType: string
+		lineageTag: d2194e79-742a-4b39-afa6-cc7dbaa25432
+		summarizeBy: none
+		isNameInferred
+		isDataTypeInferred
+		sourceColumn: [Station]
+
+	column Départs
+		dataType: int64
+		lineageTag: 2e50bd8a-8cbd-4a25-a726-c7ffc89a00fe
+		summarizeBy: sum
+		isNameInferred
+		isDataTypeInferred
+		sourceColumn: [Départs]
+
+	column Arrivées
+		dataType: int64
+		lineageTag: 77623463-fa73-4512-b66f-23934b3b2f91
+		summarizeBy: sum
+		isNameInferred
+		isDataTypeInferred
+		sourceColumn: [Arrivées]
+
+	column 'Solde (arrivées - départs)' = Stations[Arrivées] - Stations[Départs]
+		dataType: int64
+		formatString: +#,0;-#,0;0
+		lineageTag: f9140eb1-a520-4acc-bd34-5ccee5b38d8b
+		summarizeBy: sum
+
+	partition Stations = calculated
+		mode: import
+		source =
+				VAR t = '202509-capitalbikeshare-tripdata'
+				VAR names = FILTER(DISTINCT(UNION(SELECTCOLUMNS(t, "Station", '202509-capitalbikeshare-tripdata'[start_station_name_cleaned]), SELECTCOLUMNS(t, "Station", '202509-capitalbikeshare-tripdata'[end_station_name_cleaned]))), [Station] <> "Station inconnue" && NOT ISBLANK([Station]))
+				RETURN ADDCOLUMNS(names,
+				  "Départs", VAR s = [Station] RETURN CALCULATE(COUNTROWS('202509-capitalbikeshare-tripdata'), '202509-capitalbikeshare-tripdata'[start_station_name_cleaned] = s, '202509-capitalbikeshare-tripdata'[Durée (min)] >= 1) + 0,
+				  "Arrivées", VAR s = [Station] RETURN CALCULATE(COUNTROWS('202509-capitalbikeshare-tripdata'), '202509-capitalbikeshare-tripdata'[end_station_name_cleaned] = s, '202509-capitalbikeshare-tripdata'[Durée (min)] >= 1) + 0
+				)
+
