@@ -3,3 +3,4 @@
 **/.pbi/cache.abf
 *.pbix
 *.csv
+.claude/settings.local.json
